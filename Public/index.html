@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSV Suites — Professional Room Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --primary: #2c5f4b; --primary-light: #3d7a62; --primary-dark: #1e4435;
+  --secondary: #d4a574; --text: #2d3436; --text-light: #636e72;
+  --bg: #faf9f7; --bg-card: #fff; --border: #e8e6e3;
+  --success: #27ae60; --error: #e74c3c;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08); --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+  --radius: 12px; --radius-lg: 20px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+header { background: var(--bg-card); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: fixed; width: 100%; top: 0; z-index: 1000; }
+nav { max-width: 1400px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.logo-icon { width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; }
+.logo-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 600; color: var(--primary); }
+.nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+.nav-links a, .nav-links button { text-decoration: none; color: var(--text); font-weight: 500; font-size: 0.95rem; background: none; border: none; cursor: pointer; font-family: inherit; }
+.nav-links a:hover, .nav-links button:hover { color: var(--primary); }
+.nav-cta { background: var(--primary); color: white !important; padding: 0.6rem 1.5rem; border-radius: 8px; }
+.nav-cta:hover { background: var(--primary-light) !important; }
+.mobile-menu { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 1001; }
+
+.hero { padding: 140px 2rem 80px; background: linear-gradient(135deg, #f5f7f5 0%, #e8efe8 100%); }
+.hero-content { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.hero-text h1 { font-family: 'Playfair Display', serif; font-size: 3.2rem; color: var(--primary-dark); line-height: 1.2; margin-bottom: 1.5rem; }
+.hero-text h1 span { color: var(--secondary); }
+.hero-text p { font-size: 1.1rem; color: var(--text-light); margin-bottom: 2rem; max-width: 500px; }
+.hero-features { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 2rem; }
+.hero-feature { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.hero-feature i { color: var(--primary); }
+.hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn { padding: 0.9rem 1.75rem; border-radius: var(--radius); font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; border: none; font-family: inherit; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-light); transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: white; }
+.btn-back { background: transparent; color: var(--text); border: 2px solid var(--border); }
+.hero-image img { width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+
+.section { padding: 80px 2rem; max-width: 1400px; margin: 0 auto; }
+.section-header { text-align: center; margin-bottom: 3rem; }
+.section-header h2 { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--primary-dark); margin-bottom: 1rem; }
+.section-header p { color: var(--text-light); max-width: 600px; margin: 0 auto; }
+
+.locations-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+.location-card { background: var(--bg-card); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.3s; }
+.location-card:hover { transform: translateY(-5px); }
+.location-image-wrapper { position: relative; height: 260px; overflow: hidden; cursor: pointer; }
+.location-image { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; }
+.location-map { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s; pointer-events: none; border: none; }
+.location-image-wrapper:hover .location-image, .location-image-wrapper.show-map .location-image { opacity: 0; }
+.location-image-wrapper:hover .location-map, .location-image-wrapper.show-map .location-map { opacity: 1; pointer-events: auto; }
+.map-hint { position: absolute; bottom: 1rem; right: 1rem; background: rgba(255,255,255,0.95); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; color: var(--primary); font-weight: 500; box-shadow: var(--shadow); pointer-events: none; transition: opacity 0.3s; }
+.location-image-wrapper:hover .map-hint, .location-image-wrapper.show-map .map-hint { opacity: 0; }
+.location-details { padding: 1.5rem; }
+.location-details h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--primary-dark); margin-bottom: 0.5rem; }
+.location-address { display: flex; align-items: center; gap: 0.5rem; color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem; }
+.location-details p { color: var(--text-light); margin-bottom: 1rem; font-size: 0.95rem; }
+
+.rooms-section { background: linear-gradient(180deg, var(--bg) 0%, #f0eee9 100%); }
+.rooms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+.room-card { background: var(--bg-card); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.3s; }
+.room-card:hover { transform: translateY(-5px); }
+.room-image { height: 220px; background-size: cover; background-position: center; }
+.room-details { padding: 1.5rem; }
+.room-details h3 { font-family: 'Playfair Display', serif; font-size: 1.35rem; color: var(--primary-dark); margin-bottom: 0.5rem; }
+.room-details > p { color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem; }
+.room-amenities { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.amenity { font-size: 0.75rem; background: var(--bg); color: var(--text-light); padding: 0.3rem 0.7rem; border-radius: 6px; }
+.room-pricing { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border); }
+.price-hourly { font-size: 1.3rem; font-weight: 700; color: var(--primary); display: block; }
+.price-daily { font-size: 0.8rem; color: var(--text-light); }
+
+.how-it-works { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 80px 2rem; }
+.how-it-works .section-header h2, .how-it-works .section-header p { color: white; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+.step { text-align: center; }
+.step-number { width: 70px; height: 70px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; margin: 0 auto 1.25rem; }
+.step h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+.step p { font-size: 0.9rem; opacity: 0.85; }
+
+.booking-container { display: grid; grid-template-columns: 1fr 380px; background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
+.booking-main { padding: 2.5rem; }
+.booking-sidebar { background: linear-gradient(135deg, var(--primary), var(--primary-light)); padding: 2.5rem; color: white; }
+.booking-step { display: none; }
+.booking-step.active { display: block; }
+
+.step-indicator { display: flex; justify-content: space-between; margin-bottom: 2rem; gap: 0.5rem; }
+.indicator { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; flex: 1; }
+.indicator-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--text-light); font-size: 0.9rem; transition: all 0.3s; }
+.indicator.active .indicator-circle, .indicator.completed .indicator-circle { background: var(--primary); border-color: var(--primary); color: white; }
+.indicator-label { font-size: 0.75rem; color: var(--text-light); text-align: center; }
+.indicator.active .indicator-label { color: var(--primary); font-weight: 600; }
+
+.selection-list { display: grid; gap: 0.75rem; }
+.selection-item { border: 2px solid var(--border); border-radius: var(--radius); padding: 1rem; cursor: pointer; transition: all 0.2s; display: flex; gap: 1rem; align-items: center; }
+.selection-item:hover { border-color: var(--primary-light); }
+.selection-item.selected { border-color: var(--primary); background: rgba(44,95,75,0.05); }
+.selection-item-image { width: 80px; height: 60px; border-radius: 8px; background-size: cover; background-position: center; flex-shrink: 0; }
+.selection-item-details { flex: 1; min-width: 0; }
+.selection-item-details h4 { font-size: 1rem; margin-bottom: 0.2rem; }
+.selection-item-details p { font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.2rem; }
+.selection-item-price { font-weight: 600; color: var(--primary); font-size: 0.9rem; }
+
+.pricing-info { background: #fff8ed; border: 1px solid #f0d9a8; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: flex-start; gap: 0.6rem; }
+.pricing-info i { color: var(--secondary); margin-top: 0.15rem; }
+
+.calendar-container { background: var(--bg); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem; }
+.calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.calendar-header h3 { font-size: 1.1rem; }
+.calendar-nav { display: flex; gap: 0.5rem; }
+.calendar-nav button { width: 34px; height: 34px; border: 1px solid var(--border); background: var(--bg-card); border-radius: 8px; cursor: pointer; }
+.calendar-nav button:hover { background: var(--primary); color: white; border-color: var(--primary); }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem; }
+.calendar-legend span { display: flex; align-items: center; gap: 0.35rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot-available { background: var(--bg-card); border: 1px solid var(--border); }
+.dot-weekend { background: #fff3dc; border: 1px solid #d4a574; }
+.dot-booked { background: #f8d7da; }
+.dot-selected { background: var(--primary); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+.calendar-day-name { text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--text-light); padding: 0.3rem; }
+.calendar-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.2s; font-size: 0.9rem; }
+.calendar-day:hover:not(.disabled):not(.empty):not(.booked) { background: var(--primary-light); color: white; }
+.calendar-day.selected, .calendar-day.range-end { background: var(--primary); color: white; }
+.calendar-day.in-range { background: rgba(44,95,75,0.25); color: var(--primary-dark); }
+.calendar-day.today { border: 2px solid var(--primary); }
+.calendar-day.disabled { color: var(--border); cursor: not-allowed; }
+.calendar-day.empty { cursor: default; }
+.calendar-day.weekend:not(.disabled):not(.selected):not(.in-range):not(.range-end):not(.booked) { background: #fff8ed; color: #8a6d3b; }
+.calendar-day.booked { background: #f8d7da !important; color: #a94442 !important; cursor: not-allowed !important; text-decoration: line-through; }
+
+.booking-type-toggle { display: flex; background: var(--bg); border-radius: 8px; padding: 4px; margin-bottom: 1.5rem; }
+.toggle-btn { flex: 1; padding: 0.7rem; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-weight: 500; transition: all 0.3s; font-family: inherit; font-size: 0.9rem; }
+.toggle-btn.active { background: var(--primary); color: white; }
+
+.time-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 1.5rem; max-height: 280px; overflow-y: auto; padding: 0.25rem; }
+.time-slot { padding: 0.6rem; border: 2px solid var(--border); border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; background: var(--bg-card); font-family: inherit; }
+.time-slot:hover:not(.unavailable):not(:disabled) { border-color: var(--primary); }
+.time-slot.selected { background: var(--primary); border-color: var(--primary); color: white; }
+.time-slot.unavailable { background: var(--bg); color: var(--text-light); cursor: not-allowed; text-decoration: line-through; opacity: 0.5; }
+
+.duration-section h4 { margin-bottom: 0.75rem; font-size: 0.95rem; }
+.duration-slider {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0.75rem 0 0.4rem;
+}
+.duration-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+.duration-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); cursor: pointer; border: none; }
+.duration-marks { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-light); }
+
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display: block; margin-bottom: 0.4rem; font-weight: 500; font-size: 0.9rem; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: inherit; background: var(--bg-card); }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-hint { font-size: 0.8rem; color: var(--text-light); margin-top: 0.4rem; }
+
+.summary-title { font-size: 1.2rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.2); }
+.summary-item { display: flex; justify-content: space-between; margin-bottom: 0.8rem; font-size: 0.9rem; gap: 1rem; }
+.summary-item span:first-child { opacity: 0.85; }
+.summary-item span:last-child { font-weight: 500; text-align: right; }
+.summary-total { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 2px solid rgba(255,255,255,0.2); }
+.summary-total .summary-item { font-size: 1.15rem; font-weight: 600; }
+.summary-note { margin-top: 1.5rem; padding: 0.9rem; background: rgba(255,255,255,0.1); border-radius: 8px; font-size: 0.8rem; }
+.stripe-badge { margin-top: 1rem; padding: 0.75rem; background: rgba(255,255,255,0.1); border-radius: 8px; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+
+.booking-nav { display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); gap: 1rem; }
+
+.confirmation { text-align: center; padding: 1rem; }
+.confirmation-icon { width: 80px; height: 80px; background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem; color: white; }
+.confirmation h2 { font-family: 'Playfair Display', serif; font-size: 1.75rem; margin-bottom: 0.75rem; color: var(--primary-dark); }
+.confirmation > p { color: var(--text-light); margin-bottom: 1.5rem; }
+.booking-details-card { background: var(--bg); border-radius: var(--radius); padding: 1.5rem; text-align: left; max-width: 500px; margin: 0 auto; }
+.booking-details-card h3 { margin-bottom: 1rem; font-size: 1.05rem; }
+.detail-row { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; gap: 1rem; }
+.detail-row:last-child { border-bottom: none; }
+.detail-row span:first-child { color: var(--text-light); }
+.detail-row span:last-child { text-align: right; font-weight: 500; }
+
+.alert { padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; display: none; }
+.alert.active { display: block; }
+.alert-error { background: #fee; color: var(--error); border: 1px solid #fcc; }
+.alert-success { background: #e8f5e9; color: var(--success); border: 1px solid #c8e6c9; }
+
+.loading { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+footer { background: var(--primary-dark); color: white; padding: 50px 2rem 25px; }
+.footer-content { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; }
+.footer-brand p { opacity: 0.8; font-size: 0.9rem; margin-top: 1rem; }
+.footer-column h4 { margin-bottom: 1rem; font-size: 1rem; }
+.footer-column ul { list-style: none; }
+.footer-column li { margin-bottom: 0.5rem; }
+.footer-column a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.9rem; }
+.footer-column a:hover { color: white; }
+.footer-bottom { max-width: 1400px; margin: 2.5rem auto 0; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85rem; opacity: 0.8; }
+
+.mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; }
+.mobile-overlay.active { display: block; }
+
+@media (max-width: 1024px) {
+  .hero-content { grid-template-columns: 1fr; text-align: center; }
+  .hero-text p { margin: 0 auto 2rem; }
+  .hero-features, .hero-buttons { justify-content: center; }
+  .hero-image { max-width: 500px; margin: 0 auto; }
+  .booking-container { grid-template-columns: 1fr; }
+  .booking-sidebar { order: -1; }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .footer-content { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  nav { padding: 0.85rem 1rem; }
+  .nav-links { position: fixed; top: 0; right: -100%; width: 80%; max-width: 320px; height: 100vh; background: var(--bg-card); flex-direction: column; padding: 5rem 1.5rem 2rem; gap: 0; transition: right 0.3s; box-shadow: -5px 0 20px rgba(0,0,0,0.1); align-items: stretch; }
+  .nav-links.active { right: 0; }
+  .nav-links li { width: 100%; border-bottom: 1px solid var(--border); }
+  .nav-links a, .nav-links button { padding: 1rem 0; width: 100%; }
+  .nav-cta { margin-top: 1rem; justify-content: center !important; }
+  .mobile-menu { display: block; }
+  .hero { padding: 100px 1rem 50px; }
+  .hero-text h1 { font-size: 2rem; }
+  .section { padding: 50px 1rem; }
+  .section-header h2 { font-size: 1.75rem; }
+  .locations-grid, .rooms-grid { grid-template-columns: 1fr; }
+  .location-image-wrapper:hover .location-image { opacity: 1; }
+  .location-image-wrapper:hover .location-map { opacity: 0; pointer-events: none; }
+  .steps { grid-template-columns: 1fr; }
+  .booking-main, .booking-sidebar { padding: 1.5rem; }
+  .time-slots { grid-template-columns: repeat(3, 1fr); }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .footer-content { grid-template-columns: 1fr; text-align: center; }
+  .indicator-label { font-size: 0.65rem; }
+}
+@media (max-width: 480px) {
+  .time-slots { grid-template-columns: repeat(2, 1fr); }
+  .hero-text h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#" class="logo">
+      <div class="logo-icon"><i class="fas fa-spa"></i></div>
+      <span class="logo-text">SSV Suites</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#locations">Locations</a></li>
+      <li><a href="#rooms">Rooms</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#booking" class="nav-cta">Book Now</a></li>
+    </ul>
+    <button class="mobile-menu" onclick="toggleMenu()" aria-label="Menu"><i class="fas fa-bars" id="menuIcon"></i></button>
+  </nav>
+</header>
+<div class="mobile-overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1>Professional <span>Rooms</span> for Healthcare Practitioners</h1>
+      <p>Book fully-equipped dental, consultation, and eye testing rooms by the hour or day across three London locations. Just £15/hour or £65/day.</p>
+      <div class="hero-features">
+        <div class="hero-feature"><i class="fas fa-check-circle"></i><span>3 London locations</span></div>
+        <div class="hero-feature"><i class="fas fa-check-circle"></i><span>Hourly or multi-day</span></div>
+        <div class="hero-feature"><i class="fas fa-check-circle"></i><span>Secure Stripe payment</span></div>
+      </div>
+      <div class="hero-buttons">
+        <a href="#booking" class="btn btn-primary"><i class="fas fa-calendar-check"></i> Book Now</a>
+        <a href="#rooms" class="btn btn-secondary">View Rooms</a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&q=80" alt="Professional treatment room">
+    </div>
+  </div>
+</section>
+
+<section class="section" id="locations">
+  <div class="section-header">
+    <h2>Our Locations</h2>
+    <p>Hover over any image to see the exact location on Google Maps.</p>
+  </div>
+  <div class="locations-grid" id="locationsGrid"></div>
+</section>
+
+<section class="rooms-section" id="rooms">
+  <div class="section">
+    <div class="section-header">
+      <h2>Our Rooms</h2>
+      <p>Three specialised room types, available at every location. Same prices, same standards.</p>
+    </div>
+    <div class="rooms-grid" id="roomsGrid"></div>
+  </div>
+</section>
+
+<section class="how-it-works" id="how">
+  <div class="section-header">
+    <h2>How It Works</h2>
+    <p>Book and pay in four simple steps.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-number">1</div><h3>Choose Location & Room</h3><p>Pick the location and room type you need.</p></div>
+    <div class="step"><div class="step-number">2</div><h3>Pick Date & Time</h3><p>Single date or multi-day, 1–24 hours.</p></div>
+    <div class="step"><div class="step-number">3</div><h3>Enter Your Details</h3><p>Provide your name and email.</p></div>
+    <div class="step"><div class="step-number">4</div><h3>Pay Securely</h3><p>Pay with Stripe and get instant confirmation.</p></div>
+  </div>
+</section>
+
+<section class="section" id="booking">
+  <div class="section-header">
+    <h2>Book Your Room</h2>
+    <p>Complete your booking in minutes — payment secured by Stripe.</p>
+  </div>
+  <div class="booking-container">
+    <div class="booking-main">
+      <div class="step-indicator">
+        <div class="indicator active" data-step="1"><div class="indicator-circle">1</div><span class="indicator-label">Location</span></div>
+        <div class="indicator" data-step="2"><div class="indicator-circle">2</div><span class="indicator-label">Room</span></div>
+        <div class="indicator" data-step="3"><div class="indicator-circle">3</div><span class="indicator-label">Date & Time</span></div>
+        <div class="indicator" data-step="4"><div class="indicator-circle">4</div><span class="indicator-label">Your Details</span></div>
+        <div class="indicator" data-step="5"><div class="indicator-circle">5</div><span class="indicator-label">Pay</span></div>
+      </div>
+
+      <div class="alert alert-error" id="bookingAlert"></div>
+      <div class="alert alert-success" id="bookingSuccess"></div>
+
+      <div class="booking-step active" data-step="1">
+        <h3 style="margin-bottom: 1.25rem;">Select a Location</h3>
+        <div class="selection-list" id="locationSelectionList"></div>
+        <div class="booking-nav">
+          <div></div>
+          <button class="btn btn-primary" onclick="nextStep()" id="step1Next" disabled>Continue <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="booking-step" data-step="2">
+        <h3 style="margin-bottom: 1.25rem;">Select a Room</h3>
+        <div class="selection-list" id="roomSelectionList"></div>
+        <div class="booking-nav">
+          <button class="btn btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="nextStep()" id="step2Next" disabled>Continue <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="booking-step" data-step="3">
+        <h3 style="margin-bottom: 1.25rem;">Choose Date & Time</h3>
+        <div class="booking-type-toggle">
+          <button class="toggle-btn active" onclick="setBookingType('hourly')">Hourly (1–24h)</button>
+          <button class="toggle-btn" onclick="setBookingType('daily')">Daily (1+ days)</button>
+        </div>
+
+        <div class="pricing-info">
+          <i class="fas fa-info-circle"></i>
+          <span><strong>£15/hour</strong> or <strong>£65/day</strong> — save by booking a full day. <strong style="color:#8a6d3b;">+£5/day or +£5/hour on Fri & Sat</strong>.</span>
+        </div>
+
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <h3 id="currentMonth">Loading...</h3>
+            <div class="calendar-nav">
+              <button onclick="prevMonth()" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+              <button onclick="nextMonthCal()" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="calendar-legend">
+            <span><span class="dot dot-available"></span> Available</span>
+            <span><span class="dot dot-weekend"></span> Weekend (+£5)</span>
+            <span><span class="dot dot-booked"></span> Booked</span>
+            <span><span class="dot dot-selected"></span> Selected</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <p class="form-hint" id="dateRangeHint" style="margin-top: 0.75rem;">Click a date to select. Use the slider below to set hours.</p>
+        </div>
+
+        <div id="timeSection" style="display: none;">
+          <h4 style="margin-bottom: 0.75rem; font-size: 0.95rem;">Available Start Times</h4>
+          <div class="time-slots" id="timeSlots"></div>
+          <div class="duration-section" id="durationSection">
+            <h4>Duration: <span id="durationLabel">1 hour</span></h4>
+            <input type="range" id="durationSlider" min="1" max="24" value="1" class="duration-slider" oninput="setDuration(this.value)">
+            <div class="duration-marks"><span>1h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+            <p class="form-hint">Drag to set hours (1–24).</p>
+          </div>
+        </div>
+
+        <div class="booking-nav">
+          <button class="btn btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="nextStep()" id="step3Next" disabled>Continue <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="booking-step" data-step="4">
+        <h3 style="margin-bottom: 1.25rem;">Your Details</h3>
+        <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.5rem;">We'll send your booking confirmation to this email after payment.</p>
+        <form id="bookingForm" onsubmit="return false;">
+          <div class="form-group">
+            <label for="customerName">Full Name *</label>
+            <input type="text" id="customerName" required maxlength="100" placeholder="Dr. Jane Smith">
+          </div>
+          <div class="form-group">
+            <label for="customerEmail">Email Address *</label>
+            <input type="email" id="customerEmail" required placeholder="jane@example.com">
+            <p class="form-hint">Confirmation receipt will be sent here.</p>
+          </div>
+          <div class="form-group">
+            <label for="customerPhone">Phone (optional)</label>
+            <input type="tel" id="customerPhone" maxlength="20" placeholder="+44 7700 900000">
+          </div>
+          <div class="form-group">
+            <label for="notes">Special Requirements (optional)</label>
+            <textarea id="notes" rows="3" maxlength="500"></textarea>
+          </div>
+        </form>
+        <div class="booking-nav">
+          <button class="btn btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="nextStep()">Review & Pay <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+        <div class="booking-step" data-step="5">
+        <div id="reviewStep">
+          <h3 style="margin-bottom: 1.25rem;">Review & Pay</h3>
+          <div class="booking-details-card" id="reviewDetails"></div>
+          <div class="booking-nav">
+            <button class="btn btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn btn-primary" onclick="payNow()" id="payBtn">
+              <i class="fab fa-cc-stripe"></i> Pay Securely with Stripe
+            </button>
+          </div>
+        </div>
+        <div id="confirmationStep" style="display: none;" class="confirmation">
+          <div class="confirmation-icon"><i class="fas fa-check"></i></div>
+          <h2>Payment Successful!</h2>
+          <p>Your booking is confirmed. A receipt has been sent to your email.</p>
+          <div class="booking-details-card" id="confirmationDetails"></div>
+          <button class="btn btn-primary" onclick="resetBooking()" style="margin-top: 1.5rem;">Make Another Booking</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="booking-sidebar">
+      <h3 class="summary-title">Booking Summary</h3>
+      <div class="summary-item"><span>Location</span><span id="sumLocation">—</span></div>
+      <div class="summary-item"><span>Room</span><span id="sumRoom">—</span></div>
+      <div class="summary-item"><span>Date</span><span id="sumDate">—</span></div>
+      <div class="summary-item"><span>Time</span><span id="sumTime">—</span></div>
+      <div class="summary-item"><span>Duration</span><span id="sumDuration">—</span></div>
+      <div class="summary-total">
+        <div class="summary-item"><span>Total</span><span id="sumTotal">£0.00</span></div>
+      </div>
+      <div class="summary-note"><i class="fas fa-info-circle"></i> Payment is taken at booking. Free cancellation up to 24h before.</div>
+      <div class="stripe-badge"><i class="fas fa-lock"></i> Secure payment by Stripe</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-content">
+    <div class="footer-brand">
+      <div class="logo"><div class="logo-icon"><i class="fas fa-spa"></i></div><span class="logo-text" style="color:white;">SSV Suites</span></div>
+      <p>Professional rooms for healthcare practitioners across London.</p>
+    </div>
+    <div class="footer-column">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#locations">Locations</a></li>
+        <li><a href="#rooms">Rooms</a></li>
+        <li><a href="#booking">Book</a></li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:bookings@ssvsuites.co.uk">bookings@ssvsuites.co.uk</a></li>
+        <li><a href="tel:+442012345678">+44 (0) 20 1234 5678</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 SSV Suites. All rights reserved.</div>
+</footer>
+
+<script>
+const API = {
+  async get(path) {
+    const r = await fetch('/api' + path);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Failed');
+    return d;
+  },
+  async post(path, body) {
+    const r = await fetch('/api' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Failed');
+    return d;
+  }
+};
+
+const state = {
+  step: 1, locations: [], rooms: [], availability: [], dateAvailability: {},
+  location: null, room: null, type: 'hourly',
+  date: null, endDate: null, time: null, duration: 1, total: 0,
+  weekendSurcharge: 0, days: 1, selectingRange: false
+};
+
+let calMonth = new Date().getMonth(), calYear = new Date().getFullYear();
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('booking') && params.get('status') === 'success') {
+    await handlePaymentReturn(params.get('booking'));
+  }
+  try {
+    const [locs, rms] = await Promise.all([API.get('/locations'), API.get('/rooms')]);
+    state.locations = locs.locations;
+    state.rooms = rms.rooms;
+    renderLocations();
+    renderRooms();
+    renderLocationSelection();
+    renderCalendar();
+  } catch (err) { console.error(err); }
+});
+
+async function handlePaymentReturn(reference) {
+  try {
+    const { booking } = await API.post(`/bookings/${reference}/verify`, {});
+    document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      state.step = 5;
+      updateStepUI();
+      document.getElementById('reviewStep').style.display = 'none';
+      document.getElementById('confirmationStep').style.display = 'block';
+      renderConfirmation(booking);
+      window.history.replaceState({}, '', window.location.pathname);
+    }, 400);
+  } catch (err) { console.error(err); }
+}
+
+function renderLocations() {
+  document.getElementById('locationsGrid').innerHTML = state.locations.map(l => `
+    <div class="location-card">
+      <div class="location-image-wrapper" onclick="this.classList.toggle('show-map')">
+        <img class="location-image" src="${l.image_url}" alt="${l.name}" loading="lazy">
+        <iframe class="location-map" src="${l.map_embed_url}" loading="lazy"></iframe>
+        <div class="map-hint"><i class="fas fa-map-marker-alt"></i> Hover to view map</div>
+      </div>
+      <div class="location-details">
+        <h3>${l.name}</h3>
+        <div class="location-address"><i class="fas fa-map-marker-alt"></i> ${l.address}</div>
+        <p>${l.description}</p>
+        <button class="btn btn-primary" onclick="quickBook('${l.id}')"><i class="fas fa-calendar"></i> Book Here</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderRooms() {
+  document.getElementById('roomsGrid').innerHTML = state.rooms.map(r => {
+    const am = (r.amenities || '').split(',').filter(Boolean);
+    return `
+      <div class="room-card">
+        <div class="room-image" style="background-image:url('${r.image_url}')"></div>
+        <div class="room-details">
+          <h3>${r.name}</h3>
+          <p>${r.description}</p>
+          <div class="room-amenities">${am.map(a => `<span class="amenity">${a.trim()}</span>`).join('')}</div>
+          <div class="room-pricing">
+            <div><span class="price-hourly">£${r.hourly_rate}/hr</span><span class="price-daily">£${r.daily_rate}/day</span></div>
+            <button class="btn btn-primary" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Book</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function quickBook(locId) {
+  state.location = state.locations.find(l => l.id === locId);
+  renderLocationSelection();
+  document.getElementById('step1Next').disabled = false;
+  updateSummary();
+  document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderLocationSelection() {
+  document.getElementById('locationSelectionList').innerHTML = state.locations.map(l => `
+    <div class="selection-item ${state.location?.id === l.id ? 'selected' : ''}" onclick="pickLocation('${l.id}')">
+      <div class="selection-item-image" style="background-image:url('${l.image_url}')"></div>
+      <div class="selection-item-details">
+        <h4>${l.name}</h4>
+        <p>${l.address}</p>
+      </div>
+    </div>`).join('');
+}
+
+function pickLocation(id) {
+  state.location = state.locations.find(l => l.id === id);
+  state.room = null;
+  renderLocationSelection();
+  updateSummary();
+  document.getElementById('step1Next').disabled = false;
+}
+
+function renderRoomSelection() {
+  document.getElementById('roomSelectionList').innerHTML = state.rooms.map(r => `
+    <div class="selection-item ${state.room?.id === r.id ? 'selected' : ''}" onclick="pickRoom('${r.id}')">
+      <div class="selection-item-image" style="background-image:url('${r.image_url}')"></div>
+      <div class="selection-item-details">
+        <h4>${r.name}</h4>
+        <p>${r.description}</p>
+        <span class="selection-item-price">£${r.hourly_rate}/hr • £${r.daily_rate}/day</span>
+      </div>
+    </div>`).join('');
+}
+
+function pickRoom(id) {
+  state.room = state.rooms.find(r => r.id === id);
+  renderRoomSelection();
+  updateSummary();
+  document.getElementById('step2Next').disabled = false;
+}
+
+function setBookingType(t) {
+  state.type = t;
+  document.querySelectorAll('.toggle-btn').forEach((b, i) =>
+    b.classList.toggle('active', (i === 0 && t === 'hourly') || (i === 1 && t === 'daily')));
+  state.endDate = null;
+  state.selectingRange = false;
+  if (t === 'daily') {
+    document.getElementById('durationSection').style.display = 'none';
+    document.getElementById('timeSlots').style.display = 'none';
+    document.getElementById('dateRangeHint').textContent = 'Click a start date, then click an end date to book multiple days (or click the same date twice for one day).';
+    state.time = '09:00';
+  } else {
+    document.getElementById('durationSection').style.display = 'block';
+    document.getElementById('timeSlots').style.display = 'grid';
+    document.getElementById('dateRangeHint').textContent = 'Click a date to select. Use the slider below to set how many hours you need.';
+    state.time = null;
+  }
+  if (state.date) loadAvailability();
+  renderCalendar();
+  updateSummary();
+  validateStep3();
+}
+
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('currentMonth').textContent = `${months[calMonth]} ${calYear}`;
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => {
+    const el = document.createElement('div'); el.className = 'calendar-day-name'; el.textContent = d; grid.appendChild(el);
+  });
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  for (let i = 0; i < firstDay; i++) {
+    const e = document.createElement('div'); e.className = 'calendar-day empty'; grid.appendChild(e);
+  }
+  for (let d = 1; d <= totalDays; d++) {
+    const el = document.createElement('div');
+    el.className = 'calendar-day';
+    el.textContent = d;
+    const date = new Date(calYear, calMonth, d);
+    const dateStr = toDateStr(date);
+    const dow = date.getDay();
+    if (dow === 5 || dow === 6) el.classList.add('weekend');
+    if (date.toDateString() === today.toDateString()) el.classList.add('today');
+
+    // Booked highlight (only for daily mode)
+    if (state.type === 'daily' && state.dateAvailability[dateStr] && !state.dateAvailability[dateStr].available) {
+      el.classList.add('booked');
+    } else if (date < today) {
+      el.classList.add('disabled');
+    } else {
+      el.onclick = () => pickDate(date, dateStr);
+    }
+
+    if (state.date && date.toDateString() === state.date.toDateString()) el.classList.add('selected');
+    if (state.endDate && state.date && date > state.date && date <= state.endDate) {
+      el.classList.add(date.toDateString() === state.endDate.toDateString() ? 'range-end' : 'in-range');
+    }
+    grid.appendChild(el);
+  }
+}
+
+function toDateStr(d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+async function pickDate(date, dateStr) {
+  if (state.type === 'daily') {
+    if (!state.date || !state.selectingRange) {
+      state.date = date;
+      state.endDate = date;
+      state.selectingRange = true;
+    } else {
+      if (date < state.date) {
+        state.date = date;
+        state.endDate = date;
+      } else {
+        state.endDate = date;
+        state.selectingRange = false;
+      }
+    }
+    document.getElementById('timeSection').style.display = 'none';
+  } else {
+    state.date = date;
+    state.endDate = date;
+    document.getElementById('timeSection').style.display = 'block';
+    state.time = null;
+  }
+  await loadAvailability();
+  renderCalendar();
+  updateSummary();
+  validateStep3();
+}
+
+async function loadAvailability() {
+  if (!state.room || !state.location || !state.date) return;
+  try {
+    // Load full month availability for daily mode to mark booked dates
+    const start = state.type === 'daily'
+      ? toDateStr(new Date(calYear, calMonth, 1))
+      : toDateStr(state.date);
+    const end = state.type === 'daily'
+      ? toDateStr(new Date(calYear, calMonth + 1, 0))
+      : toDateStr(state.endDate || state.date);
+
+    const data = await API.get(`/availability?room_id=${state.room.id}&location_id=${state.location.id}&date=${start}&end_date=${end}`);
+    state.availability = data.slots;
+    state.dateAvailability = data.dateAvailability || {};
+    if (state.type === 'hourly') renderTimeSlots();
+    renderCalendar();
+  } catch (err) { showError(err.message); }
+}
+
+function renderTimeSlots() {
+  document.getElementById('timeSlots').innerHTML = state.availability.map(s =>
+    `<button class="time-slot ${!s.available ? 'unavailable' : ''} ${state.time === s.time ? 'selected' : ''}" ${!s.available ? 'disabled' : ''} onclick="${s.available ? `pickTime('${s.time}')` : ''}">${s.time}</button>`
+  ).join('');
+}
+
+function pickTime(t) {
+  state.time = t;
+  renderTimeSlots();
+  updateSummary();
+  validateStep3();
+}
+
+function setDuration(h) {
+  h = Math.max(1, Math.min(24, parseInt(h) || 1));
+  state.duration = h;
+  document.getElementById('durationSlider').value = h;
+  document.getElementById('durationLabel').textContent = `${h} hour${h > 1 ? 's' : ''}`;
+  updateSummary();
+  validateStep3();
+}
+
+function validateStep3() {
+  const ok = state.date && (state.type === 'daily' || (state.time && state.duration >= 1 && state.duration <= 24));
+  document.getElementById('step3Next').disabled = !ok;
+}
+
+function isWeekendDay(d) { const day = d.getDay(); return day === 5 || day === 6; }
+
+function calculateClientTotal() {
+  if (!state.room || !state.date) return { total: 0, surcharge: 0, days: 0 };
+  if (state.type === 'daily') {
+    const start = new Date(state.date);
+    const end = new Date(state.endDate || state.date);
+    let total = 0, surcharge = 0, days = 0;
+    const cur = new Date(start);
+    while (cur <= end) {
+      total += state.room.daily_rate;
+      days++;
+      if (isWeekendDay(cur)) { total += 5; surcharge += 5; }
+      cur.setDate(cur.getDate() + 1);
+    }
+    return { total, surcharge, days };
+  } else {
+    const isWk = isWeekendDay(state.date);
+    const rate = state.room.hourly_rate + (isWk ? 5 : 0);
+    return { total: rate * state.duration, surcharge: isWk ? 5 * state.duration : 0, days: 1 };
+  }
+}
+
+function updateSummary() {
+  document.getElementById('sumLocation').textContent = state.location?.name || '—';
+  document.getElementById('sumRoom').textContent = state.room?.name || '—';
+
+  if (state.date) {
+    const opts = { day: 'numeric', month: 'short' };
+    if (state.type === 'daily' && state.endDate && state.endDate.toDateString() !== state.date.toDateString()) {
+      document.getElementById('sumDate').textContent =
+        `${state.date.toLocaleDateString('en-GB', opts)} → ${state.endDate.toLocaleDateString('en-GB', opts)}`;
+    } else {
+      document.getElementById('sumDate').textContent = state.date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+  } else {
+    document.getElementById('sumDate').textContent = '—';
+  }
+
+  const calc = calculateClientTotal();
+  state.total = calc.total;
+  state.weekendSurcharge = calc.surcharge;
+  state.days = calc.days;
+
+  if (state.type === 'daily') {
+    document.getElementById('sumTime').textContent = calc.days > 1 ? `${calc.days} days` : 'Full Day';
+    document.getElementById('sumDuration').textContent = calc.days > 0 ? `${calc.days} × £65/day` : '—';
+  } else {
+    document.getElementById('sumTime').textContent = state.time || '—';
+    document.getElementById('sumDuration').textContent = state.duration ? `${state.duration}h × £15/hr` : '—';
+  }
+
+  let surchargeRow = document.getElementById('sumSurchargeRow');
+  if (calc.surcharge > 0) {
+    if (!surchargeRow) {
+      surchargeRow = document.createElement('div');
+      surchargeRow.id = 'sumSurchargeRow';
+      surchargeRow.className = 'summary-item';
+      surchargeRow.innerHTML = `<span>Weekend surcharge</span><span id="sumSurcharge"></span>`;
+      document.querySelector('.summary-total').before(surchargeRow);
+    }
+    document.getElementById('sumSurcharge').textContent = `+£${calc.surcharge.toFixed(2)}`;
+  } else if (surchargeRow) {
+    surchargeRow.remove();
+  }
+
+  document.getElementById('sumTotal').textContent = `£${state.total.toFixed(2)}`;
+}
+
+function nextStep() {
+  if (state.step === 2) renderRoomSelection();
+  if (state.step === 4) {
+    const f = document.getElementById('bookingForm');
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    showReview();
+  }
+  if (state.step < 5) { state.step++; updateStepUI(); }
+  if (state.step === 2) renderRoomSelection();
+}
+
+function prevStep() { if (state.step > 1) { state.step--; updateStepUI(); } }
+
+function updateStepUI() {
+  document.querySelectorAll('.indicator').forEach((ind, i) => {
+    ind.classList.remove('active', 'completed');
+    if (i + 1 < state.step) ind.classList.add('completed');
+    else if (i + 1 === state.step) ind.classList.add('active');
+  });
+  document.querySelectorAll('.booking-step').forEach((s, i) => s.classList.toggle('active', i + 1 === state.step));
+  hideAlerts();
+}
+
+function addHours(time, h) {
+  const [hr, m] = time.split(':').map(Number);
+  const t = hr * 60 + m + h * 60;
+  return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+
+function showReview() {
+  const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  const calc = calculateClientTotal();
+  let timeLine, dateLine;
+  if (state.type === 'daily') {
+    dateLine = calc.days > 1
+      ? `${state.date.toLocaleDateString('en-GB', opts)} → ${state.endDate.toLocaleDateString('en-GB', opts)}`
+      : state.date.toLocaleDateString('en-GB', opts);
+    timeLine = `${calc.days} day${calc.days > 1 ? 's' : ''} (full days)`;
+  } else {
+    dateLine = state.date.toLocaleDateString('en-GB', opts);
+    timeLine = `${state.time} – ${addHours(state.time, state.duration)} (${state.duration}h)`;
+  }
+
+  const surchargeHTML = calc.surcharge > 0
+    ? `<div class="detail-row"><span>Weekend surcharge</span><span>+£${calc.surcharge.toFixed(2)}</span></div>`
+    : '';
+
+  document.getElementById('reviewDetails').innerHTML = `
+    <h3>Booking Summary</h3>
+    <div class="detail-row"><span>Location</span><span>${state.location.name}</span></div>
+    <div class="detail-row"><span>Room</span><span>${state.room.name}</span></div>
+    <div class="detail-row"><span>Date</span><span>${dateLine}</span></div>
+    <div class="detail-row"><span>Duration</span><span>${timeLine}</span></div>
+    <div class="detail-row"><span>Name</span><span>${document.getElementById('customerName').value}</span></div>
+    <div class="detail-row"><span>Email</span><span>${document.getElementById('customerEmail').value}</span></div>
+    ${surchargeHTML}
+    <div class="detail-row" style="font-weight:700;font-size:1.05rem;"><span>Total</span><span>£${calc.total.toFixed(2)}</span></div>`;
+}
+
+async function payNow() {
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> Redirecting to Stripe...';
+  try {
+    const startDate = toDateStr(state.date);
+    const endDate = toDateStr(state.endDate || state.date);
+    const result = await API.post('/checkout', {
+      room_id: state.room.id,
+      location_id: state.location.id,
+      booking_date: startDate,
+      end_date: endDate,
+      start_time: state.type === 'daily' ? '09:00' : state.time,
+      duration_hours: state.type === 'daily' ? 24 : state.duration,
+      booking_type: state.type,
+      customer_name: document.getElementById('customerName').value.trim(),
+      customer_email: document.getElementById('customerEmail').value.trim(),
+      customer_phone: document.getElementById('customerPhone').value.trim() || undefined,
+      notes: document.getElementById('notes').value.trim() || undefined
+    });
+    window.location.href = result.checkoutUrl;
+  } catch (err) {
+    showError(err.message);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fab fa-cc-stripe"></i> Pay Securely with Stripe';
+  }
+}
+
+function renderConfirmation(b) {
+  const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  const startDate = new Date(b.booking_date).toLocaleDateString('en-GB', opts);
+  const endDate = b.end_date && b.end_date !== b.booking_date
+    ? new Date(b.end_date).toLocaleDateString('en-GB', opts)
+    : null;
+  const dateLine = endDate ? `${startDate} → ${endDate}` : startDate;
+  const timeLine = b.booking_type === 'daily' ? 'Full day(s)' : `${b.start_time} – ${b.end_time}`;
+  const surchargeHTML = b.weekend_surcharge > 0
+    ? `<div class="detail-row"><span>Weekend surcharge</span><span>+£${b.weekend_surcharge.toFixed(2)}</span></div>`
+    : '';
+
+  document.getElementById('confirmationDetails').innerHTML = `
+    <h3>Your Reservation</h3>
+    <div class="detail-row"><span>Reference</span><span style="font-weight:700;color:var(--primary);">${b.reference}</span></div>
+    <div class="detail-row"><span>Location</span><span>${b.location_name}</span></div>
+    <div class="detail-row"><span>Address</span><span>${b.location_address}</span></div>
+    <div class="detail-row"><span>Room</span><span>${b.room_name}</span></div>
+    <div class="detail-row"><span>Date</span><span>${dateLine}</span></div>
+    <div class="detail-row"><span>Time</span><span>${timeLine}</span></div>
+    ${surchargeHTML}
+    <div class="detail-row"><span>Payment</span><span style="color:var(--success);">✓ Paid</span></div>
+    <div class="detail-row" style="font-weight:700;"><span>Total</span><span>£${b.total_price.toFixed(2)}</span></div>`;
+  document.querySelectorAll('.indicator').forEach(i => i.classList.add('completed'));
+}
+
+function resetBooking() {
+  Object.assign(state, {
+    step: 1, location: null, room: null, type: 'hourly',
+    date: null, endDate: null, time: null, duration: 1, total: 0,
+    weekendSurcharge: 0, days: 1, availability: [], dateAvailability: {}, selectingRange: false
+  });
+  document.getElementById('bookingForm').reset();
+  document.getElementById('reviewStep').style.display = 'block';
+  document.getElementById('confirmationStep').style.display = 'none';
+  document.getElementById('timeSection').style.display = 'none';
+  document.getElementById('step1Next').disabled = true;
+  document.getElementById('step2Next').disabled = true;
+  document.getElementById('step3Next').disabled = true;
+  document.querySelectorAll('.toggle-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+  document.getElementById('durationSlider').value = 1;
+  document.getElementById('durationLabel').textContent = '1 hour';
+  const sr = document.getElementById('sumSurchargeRow'); if (sr) sr.remove();
+  renderLocationSelection();
+  renderCalendar();
+  updateSummary();
+  updateStepUI();
+}
+
+function showError(msg) {
+  const a = document.getElementById('bookingAlert');
+  a.textContent = msg;
+  a.classList.add('active');
+  setTimeout(() => a.classList.remove('active'), 6000);
+}
+
+function hideAlerts() {
+  document.getElementById('bookingAlert').classList.remove('active');
+  document.getElementById('bookingSuccess').classList.remove('active');
+}
+
+function toggleMenu() {
+  const links = document.getElementById('navLinks');
+  const overlay = document.getElementById('overlay');
+  const icon = document.getElementById('menuIcon');
+  links.classList.toggle('active');
+  overlay.classList.toggle('active');
+  icon.className = links.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+}
+
+function prevMonth() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+  if (state.type === 'daily' && state.room && state.location) loadAvailability();
+}
+
+function nextMonthCal() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+  if (state.type === 'daily' && state.room && state.location) loadAvailability();
+}
+
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    if (window.innerWidth <= 768 && document.getElementById('navLinks').classList.contains('active')) toggleMenu();
+  });
+});
+</script>
+</body>
+</html>

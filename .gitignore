@@ -1,0 +1,5 @@
+.env
+node_modules/
+ssv-suites.db
+ssv-suites.db-shm
+ssv-suites.db-wal
